@@ -46,9 +46,9 @@ paths:
       operationId: listShipments
       summary: Search shipments
       parameters:
-        - name: reference
+        - name: query
           in: query
-          description: Exact external or business reference; matching scope is determined by the caller's authorization.
+          description: Exact shipment ID or external/business reference; matching scope is determined by the caller's authorization.
           schema:
             type: string
             minLength: 1
@@ -102,6 +102,77 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /shipments/{shipmentId}/planned-stops:
+    parameters:
+      - $ref: "#/components/parameters/ShipmentId"
+    post:
+      tags: [Shipments]
+      operationId: addPlannedStop
+      summary: Add a planned stop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlannedStopInput"
+      responses:
+        "201":
+          description: Planned stop added.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlannedStop"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /shipments/{shipmentId}/planned-stops/{stopId}:
+    parameters:
+      - $ref: "#/components/parameters/ShipmentId"
+      - name: stopId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Shipments]
+      operationId: updatePlannedStop
+      summary: Update a planned stop
+      description: Updates planned data only; it does not alter tracking events.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePlannedStopRequest"
+      responses:
+        "200":
+          description: Planned stop updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlannedStop"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
   /shipments/{shipmentId}/tracking-events:
     parameters:
       - $ref: "#/components/parameters/ShipmentId"
@@ -187,6 +258,78 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /shipments/{shipmentId}/exceptions:
+    parameters:
+      - $ref: "#/components/parameters/ShipmentId"
+    get:
+      tags: [Shipments]
+      operationId: listShipmentExceptions
+      summary: List a shipment's exceptions
+      parameters:
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - name: pageToken
+          in: query
+          description: Opaque continuation token returned by the previous response.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A page of shipment exceptions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /shipments/{shipmentId}/exceptions/{exceptionId}:
+    parameters:
+      - $ref: "#/components/parameters/ShipmentId"
+      - name: exceptionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Shipments]
+      operationId: resolveShipmentException
+      summary: Resolve an open exception
+      description: Resolution is auditable; the original exception remains in the history.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveExceptionRequest"
+      responses:
+        "200":
+          description: Exception resolved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShipmentException"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
 components:
   securitySchemes:
     bearerAuth:
@@ -202,6 +345,12 @@ components:
       schema:
         type: string
         format: uuid
+    Conflict:
+      description: The requested change conflicts with the current resource state.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
   responses:
     BadRequest:
       description: Malformed request.
@@ -269,7 +418,50 @@ components:
           maximum: 180
     PlannedStop:
       type: object
+      required: [id, sequence, role, location]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          minimum: 0
+        role:
+          type: string
+          enum: [origin, intermediate, destination]
+        location:
+          $ref: "#/components/schemas/Location"
+        plannedArrival:
+          type: string
+          format: date-time
+          description: RFC 3339 date-time with UTC offset.
+        plannedDeparture:
+          type: string
+          format: date-time
+          description: RFC 3339 date-time with UTC offset.
+    PlannedStopInput:
+      type: object
       required: [sequence, role, location]
+      properties:
+        sequence:
+          type: integer
+          minimum: 0
+        role:
+          type: string
+          enum: [origin, intermediate, destination]
+        location:
+          $ref: "#/components/schemas/Location"
+        plannedArrival:
+          type: string
+          format: date-time
+          description: RFC 3339 date-time with UTC offset.
+        plannedDeparture:
+          type: string
+          format: date-time
+          description: RFC 3339 date-time with UTC offset.
+    UpdatePlannedStopRequest:
+      type: object
+      minProperties: 1
       properties:
         sequence:
           type: integer
@@ -300,7 +492,7 @@ components:
           type: array
           minItems: 2
           items:
-            $ref: "#/components/schemas/PlannedStop"
+            $ref: "#/components/schemas/PlannedStopInput"
     Shipment:
       type: object
       required: [id, status, references, stops, createdAt, updatedAt]
@@ -387,6 +579,55 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TrackingEvent"
+        nextPageToken:
+          type: string
+    ExceptionStatus:
+      type: string
+      enum: [open, resolved]
+    ShipmentException:
+      type: object
+      required: [id, shipmentId, type, status, createdAt, source]
+      properties:
+        id:
+          type: string
+          format: uuid
+        shipmentId:
+          type: string
+          format: uuid
+        type:
+          type: string
+        status:
+          $ref: "#/components/schemas/ExceptionStatus"
+        description:
+          type: string
+        source:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        resolution:
+          type: string
+        resolvedAt:
+          type: string
+          format: date-time
+        resolvedBy:
+          type: string
+    ResolveExceptionRequest:
+      type: object
+      required: [resolution]
+      properties:
+        resolution:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    ExceptionPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShipmentException"
         nextPageToken:
           type: string
     Problem:

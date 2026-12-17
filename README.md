@@ -31,7 +31,7 @@ Keep the generated feature artifacts together under `specs/`. The templates in `
 
 ## Architecture
 
-Start with the [architecture overview](docs/architecture/README.md). Decisions that affect implementation are recorded in [ADRs](docs/architecture/decisions/).
+Start with the [architecture overview](docs/architecture/README.md), including the [web application model](docs/architecture/web-application.md). Decisions that affect implementation are recorded in [ADRs](docs/architecture/decisions/).
 
 ## Status
 

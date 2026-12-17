@@ -23,6 +23,7 @@ This is a domain model, not a physical database schema. Field types and constrai
 
 ### Planned stop
 
+- Stable identifier within its shipment.
 - Sequence or business role (origin, intermediate, destination).
 - Location reference or location details.
 - Optional planned arrival/departure time windows with explicit timezone interpretation.
@@ -45,6 +46,13 @@ This is a domain model, not a physical database schema. Field types and constrai
 - Action time and correlation identifier.
 - Minimal change context needed for investigation; avoid unnecessary sensitive payload copies.
 
+### Exception
+
+- Stable identifier, shipment identifier, type, and open/resolved status.
+- Creation time, source, and non-sensitive operational description.
+- Optional resolution explanation, resolver identity, and resolution time.
+- Original exception details remain available after resolution; full assignment/escalation rules are open.
+
 ## Relationships
 
 ```mermaid
@@ -52,11 +60,12 @@ erDiagram
     SHIPMENT ||--o{ SHIPMENT_REFERENCE : has
     SHIPMENT ||--o{ PLANNED_STOP : plans
     SHIPMENT ||--o{ TRACKING_EVENT : records
+    SHIPMENT ||--o{ EXCEPTION : may_raise
     SHIPMENT }o--o{ PARTY : involves
     SHIPMENT ||--o{ AUDIT_ENTRY : changes
 ```
 
-Party roles (shipper, consignee, carrier, broker) and exact cardinality are open. Exceptions are described in the feature scope but their full lifecycle is not yet specified.
+Party roles (shipper, consignee, carrier, broker) and exact cardinality are open. Exception assignment and escalation are not yet specified.
 
 ## Proposed API status values
 
@@ -71,6 +80,7 @@ These are initial contract values, not validated business vocabulary. Confirm tr
 - Reference uniqueness scope and collision handling.
 - Event-source identity provisioning and idempotency-key retention window.
 - Exception creation, assignment, escalation, and closure.
+- Web-user identity, role mapping, and organization-scoped visibility.
 - Organization/tenant ownership and cross-party sharing.
 - Address, geocoordinate, proof-of-delivery, and personal-data handling.
 - Retention, deletion, and legal-hold policy for tracking and audit history.

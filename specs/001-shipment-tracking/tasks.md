@@ -23,10 +23,20 @@
 ## API and access
 
 - [ ] Implement shipment create, search, and detail endpoints to the approved OpenAPI contract.
+- [ ] Implement planned-stop create/update endpoints with audit records.
 - [ ] Implement tracking event ingestion and paginated event retrieval.
+- [ ] Implement exception listing and auditable resolution.
 - [ ] Enforce user and integration authorization according to the agreed access model.
 - [ ] Return documented validation, authorization, conflict, not-found, and retryable error responses.
 - [ ] Validate and bound request sizes and user-supplied values.
+
+## Web application
+
+- [ ] Implement the shipment list with identifier/reference search, status filtering, and pagination.
+- [ ] Implement shipment creation and detail views with planned stops, observed-event timeline, and exceptions clearly separated.
+- [ ] Implement planned-stop editing and exception resolution using server-confirmed results.
+- [ ] Add accessible loading, empty, validation, authorization, conflict, and service-error states.
+- [ ] Integrate the approved identity/session strategy without storing long-lived credentials in browser local storage.
 
 ## Verification and operations
 

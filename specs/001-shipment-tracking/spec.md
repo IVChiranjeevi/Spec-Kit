@@ -36,6 +36,17 @@ This is the first product slice, not a commitment to a specific carrier network,
 
 ## User stories
 
+### Operate shipments through the web application
+
+As an operations user, I want a browser-based workspace to search for shipments, review progress, and maintain planned stops so that I can manage daily work without using integration interfaces.
+
+**Acceptance scenarios**
+
+- Given an authorized user, when they open the shipment workspace, then they can search by shipment ID or business reference and filter by status.
+- Given a matching shipment, when the user opens it, then planned stops, observed tracking events, and exceptions are presented as distinct sections.
+- Given a user edits a planned stop, when the API accepts the change, then the saved plan is shown without altering the observed-event history.
+- Given an API validation, authorization, or service error, when the user submits a web action, then the interface explains the failure and does not show an unsaved change as successful.
+
 ### Create and find a shipment
 
 As an operations user, I want to create a shipment with a business reference and origin/destination so that it can be tracked consistently.
@@ -86,10 +97,17 @@ As an operations user, I want to view a shipment and its event timeline so that 
 - **FR-007:** Authorized users shall be able to retrieve a shipment by stable identifier and configured business references.
 - **FR-008:** Access to shipment and event data shall be authorized according to the confirmed organization and role model.
 - **FR-009:** Operational changes and manual corrections shall record actor, action, and time.
+- **FR-010:** The web application shall provide authorized users with shipment search, shipment detail, planned-stop management, and exception review workflows.
+- **FR-011:** The web application shall distinguish planned movement from observed tracking events and display server-confirmed shipment status.
+- **FR-012:** The API shall enforce authorization and data scope for every operation; hiding a web control shall not be treated as access control.
+- **FR-013:** The web client shall communicate with the platform through the versioned API and shall not access persistence or carrier systems directly.
+- **FR-014:** Web workflows shall expose loading, empty, validation, access-denied, not-found, conflict, and retryable-service-error states.
 
 ## Data, privacy, and audit
 
 Core concepts, relationships, and open modeling decisions are in [data-model.md](data-model.md). Organization boundaries, personal-data scope, retention periods, and regulatory requirements must be confirmed before implementation.
+
+The proposed browser navigation, screens, and interaction rules are documented in the [web application model](../../docs/architecture/web-application.md). No frontend framework, rendering mode, or identity provider is selected.
 
 ## Integrations and failure behavior
 
